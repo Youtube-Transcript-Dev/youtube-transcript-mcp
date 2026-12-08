@@ -14,7 +14,7 @@ describe('mcpPublicOrigin', () => {
   });
 
   test('ignores a Render hosting address', () => {
-    process.env.MCP_PUBLIC_URL = 'https://youtube-transcript-mcp-727q.onrender.com';
+    process.env.MCP_PUBLIC_URL = 'https://example-mcp.onrender.com';
     expect(mcpPublicOrigin()).toBe('https://mcp.youtubetranscript.dev');
   });
 
