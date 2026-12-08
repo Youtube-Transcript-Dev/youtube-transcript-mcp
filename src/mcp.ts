@@ -226,7 +226,10 @@ const toolRegistry: Record<
       },
     },
     handler: async (args, config) => {
-      const videoId = String(args.video_id ?? '');
+      const videoId = String(args.video_id ?? '').trim();
+      if (!videoId || videoId === '.' || videoId === '..' || /[/\\?#]/.test(videoId)) {
+        throw new Error('Invalid video_id');
+      }
       return callYtsmV2({
         baseUrl: config.baseUrl,
         apiKey: config.apiKey,
@@ -321,6 +324,9 @@ const toolRegistry: Record<
         typeof args.video_id === 'string' ? args.video_id.trim() : '';
 
       if (ids.length === 0 && videoId) {
+        if (videoId === '.' || videoId === '..' || /[/\\?#]/.test(videoId)) {
+          throw new Error('Invalid video_id');
+        }
         const transcript = await callYtsmV2({
           baseUrl: config.baseUrl,
           apiKey: config.apiKey,
@@ -358,7 +364,7 @@ export async function callTool(
   args: Record<string, unknown>,
   config: McpConfig
 ): Promise<unknown> {
-  const tool = toolRegistry[name];
+  const tool = Object.hasOwn(toolRegistry, name) ? toolRegistry[name] : undefined;
   if (!tool) throw new Error(`Unknown tool: ${name}`);
   return tool.handler(args ?? {}, config);
 }

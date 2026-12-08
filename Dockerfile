@@ -17,13 +17,14 @@ FROM node:22.23.4-alpine AS release
 
 WORKDIR /app
 
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/package.json ./
-COPY --from=builder /app/package-lock.json ./
+COPY --chown=node:node --from=builder /app/dist ./dist
+COPY --chown=node:node --from=builder /app/package.json ./
+COPY --chown=node:node --from=builder /app/package-lock.json ./
 
-RUN npm ci --omit=dev --ignore-scripts
+RUN npm ci --omit=dev --ignore-scripts && chown -R node:node /app
 
 ENV NODE_ENV=production
+USER node
 
 # MCP stdio: no exposed port, uses stdin/stdout
 ENTRYPOINT ["node", "dist/index.js"]
